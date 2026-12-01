@@ -2,7 +2,7 @@
 Generador del Documento Académico:
 Actividad: Pruebas funcionales de servicios web utilizando Postman
 Universidad de Guadalajara - Centro Universitario de la Costa
-Formato Formal Académico UDG CUCosta - Totalmente en Español
+Formato Formal Académico UDG CUCosta - Texto en Negro Estricto, Estilo Sobrio Tradicional
 """
 import os
 import json
@@ -11,14 +11,15 @@ from docx import Document
 from docx.shared import Inches, Pt, RGBColor, Cm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.oxml import parse_xml, OxmlElement
-from docx.oxml.ns import nsdecls, qn
+from docx.oxml import parse_xml
+from docx.oxml.ns import nsdecls
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 ACTIVIDAD_DIR = BASE_DIR / 'docs' / 'academico' / 'Actividad Postman'
 DOCX_PATH = ACTIVIDAD_DIR / 'Actividad_Postman_Pruebas_API.docx'
 PDF_PATH = ACTIVIDAD_DIR / 'Actividad_Postman_Pruebas_API.pdf'
 COLLECTION_PATH = ACTIVIDAD_DIR / 'Pruebas_JSONPlaceholder.postman_collection.json'
+CAPTURAS_DIR = ACTIVIDAD_DIR / 'capturas'
 LOGO_PATH = BASE_DIR / 'docs' / 'academico' / 'logo_udg.png'
 
 doc = Document()
@@ -32,13 +33,9 @@ for sec in doc.sections:
     sec.different_first_page_header_footer = True
 
 FONT_NAME = 'Arial'
-COLOR_NAVY = RGBColor(27, 54, 93)      # #1B365D - Azul Institucional UDG
-COLOR_SLATE = RGBColor(43, 76, 126)    # #2B4C7E
-COLOR_DARK = RGBColor(40, 40, 40)      # Gris carbón para texto
 COLOR_BLACK = RGBColor(0, 0, 0)
-COLOR_MUTED = RGBColor(100, 100, 100)
 
-def set_cell_margins(cell, top=100, bottom=100, left=140, right=140):
+def set_cell_margins(cell, top=90, bottom=90, left=130, right=130):
     """Establece márgenes internos de celda en dxa."""
     tcPr = cell._tc.get_or_add_tcPr()
     tcMar = parse_xml(
@@ -57,18 +54,20 @@ def set_cell_background(cell, fill_hex):
     shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{fill_hex}"/>')
     tcPr.append(shd)
 
-def set_cell_left_border(cell, color_hex="1B365D", size_pt="36"):
-    """Aplica borde izquierdo grueso a la celda (estilo callout)."""
-    tcPr = cell._tc.get_or_add_tcPr()
-    tcBorders = parse_xml(
-        f'<w:tcBorders {nsdecls("w")}>'
-        f'<w:top w:val="none"/>'
-        f'<w:left w:val="single" w:sz="{size_pt}" w:space="0" w:color="{color_hex}"/>'
-        f'<w:bottom w:val="none"/>'
-        f'<w:right w:val="none"/>'
-        f'</w:tcBorders>'
+def set_table_borders(table, color="CCCCCC", sz="4"):
+    """Aplica bordes delgados neutros a toda la tabla."""
+    tblPr = table._tbl.tblPr
+    tblBorders = parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        f'<w:top w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f'<w:bottom w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f'<w:left w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f'<w:right w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f'<w:insideH w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f'<w:insideV w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f'</w:tblBorders>'
     )
-    tcPr.append(tcBorders)
+    tblPr.append(tblBorders)
 
 def heading(text, level=1):
     p = doc.add_paragraph()
@@ -76,21 +75,19 @@ def heading(text, level=1):
     r = p.add_run(text)
     r.bold = True
     r.font.name = FONT_NAME
+    r.font.color.rgb = COLOR_BLACK
     if level == 1:
         p.paragraph_format.space_before = Pt(16)
         p.paragraph_format.space_after = Pt(6)
-        r.font.size = Pt(14)
-        r.font.color.rgb = COLOR_NAVY
+        r.font.size = Pt(13.5)
     elif level == 2:
         p.paragraph_format.space_before = Pt(12)
         p.paragraph_format.space_after = Pt(4)
-        r.font.size = Pt(12)
-        r.font.color.rgb = COLOR_SLATE
+        r.font.size = Pt(11.5)
     else:
         p.paragraph_format.space_before = Pt(8)
         p.paragraph_format.space_after = Pt(2)
-        r.font.size = Pt(11)
-        r.font.color.rgb = COLOR_DARK
+        r.font.size = Pt(10.5)
     return p
 
 def body(text, justify=True, bold_prefix=None):
@@ -109,7 +106,7 @@ def body(text, justify=True, bold_prefix=None):
     r = p.add_run(text)
     r.font.name = FONT_NAME
     r.font.size = Pt(11)
-    r.font.color.rgb = COLOR_DARK
+    r.font.color.rgb = COLOR_BLACK
     return p
 
 def bullet_item(bold_label, text):
@@ -126,24 +123,23 @@ def bullet_item(bold_label, text):
     r_text = p.add_run(text)
     r_text.font.name = FONT_NAME
     r_text.font.size = Pt(11)
-    r_text.font.color.rgb = COLOR_DARK
+    r_text.font.color.rgb = COLOR_BLACK
     return p
 
 def code_block(code_text):
     tbl = doc.add_table(rows=1, cols=1)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     cell = tbl.cell(0, 0)
-    set_cell_background(cell, "F6F8FA")
-    set_cell_margins(cell, top=120, bottom=120, left=160, right=160)
+    set_cell_background(cell, "F8F9FA")
+    set_cell_margins(cell, top=100, bottom=100, left=140, right=140)
     
-    # Borde sutil
     tcPr = cell._tc.get_or_add_tcPr()
     tcBorders = parse_xml(
         f'<w:tcBorders {nsdecls("w")}>'
-        f'<w:top w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>'
-        f'<w:left w:val="single" w:sz="18" w:space="0" w:color="0969DA"/>'
-        f'<w:bottom w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>'
-        f'<w:right w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>'
+        f'<w:top w:val="single" w:sz="4" w:space="0" w:color="CCCCCC"/>'
+        f'<w:left w:val="single" w:sz="18" w:space="0" w:color="555555"/>'
+        f'<w:bottom w:val="single" w:sz="4" w:space="0" w:color="CCCCCC"/>'
+        f'<w:right w:val="single" w:sz="4" w:space="0" w:color="CCCCCC"/>'
         f'</w:tcBorders>'
     )
     tcPr.append(tcBorders)
@@ -154,25 +150,28 @@ def code_block(code_text):
     p.paragraph_format.line_spacing = 1.05
     r = p.add_run(code_text)
     r.font.name = 'Consolas'
-    r.font.size = Pt(9.5)
-    r.font.color.rgb = RGBColor(36, 41, 47)
+    r.font.size = Pt(9.0)
+    r.font.color.rgb = COLOR_BLACK
     doc.add_paragraph().paragraph_format.space_after = Pt(4)
 
-def callout_box(title, text, style="note"):
+def callout_box(title, text, prefix="Nota: "):
     tbl = doc.add_table(rows=1, cols=1)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     cell = tbl.cell(0, 0)
     
-    colors = {
-        "note": ("1B365D", "F0F7FF", "📌 NOTA INFORMATIVA: "),
-        "tip": ("15803D", "F0FDF4", "💡 BUENA PRÁCTICA: "),
-        "important": ("B45309", "FFFBEB", "⚠️ IMPORTANTE: ")
-    }
-    border_color, bg_color, prefix = colors.get(style, colors["note"])
+    set_cell_background(cell, "F8F9FA")
+    set_cell_margins(cell, top=90, bottom=90, left=140, right=140)
     
-    set_cell_background(cell, bg_color)
-    set_cell_left_border(cell, color_hex=border_color, size_pt="28")
-    set_cell_margins(cell, top=100, bottom=100, left=150, right=150)
+    tcPr = cell._tc.get_or_add_tcPr()
+    tcBorders = parse_xml(
+        f'<w:tcBorders {nsdecls("w")}>'
+        f'<w:top w:val="single" w:sz="4" w:space="0" w:color="CCCCCC"/>'
+        f'<w:left w:val="single" w:sz="18" w:space="0" w:color="333333"/>'
+        f'<w:bottom w:val="single" w:sz="4" w:space="0" w:color="CCCCCC"/>'
+        f'<w:right w:val="single" w:sz="4" w:space="0" w:color="CCCCCC"/>'
+        f'</w:tcBorders>'
+    )
+    tcPr.append(tcBorders)
     
     p = cell.paragraphs[0]
     p.paragraph_format.space_before = Pt(0)
@@ -180,18 +179,37 @@ def callout_box(title, text, style="note"):
     p.paragraph_format.line_spacing = 1.15
     p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     
-    r_tit = p.add_run(prefix + title + "\n")
+    r_tit = p.add_run((prefix if prefix else "") + title + "\n")
     r_tit.bold = True
     r_tit.font.name = FONT_NAME
     r_tit.font.size = Pt(10)
-    r_tit.font.color.rgb = RGBColor(int(border_color[:2], 16), int(border_color[2:4], 16), int(border_color[4:], 16))
+    r_tit.font.color.rgb = COLOR_BLACK
     
     r_txt = p.add_run(text)
     r_txt.font.name = FONT_NAME
     r_txt.font.size = Pt(9.5)
-    r_txt.font.color.rgb = COLOR_DARK
+    r_txt.font.color.rgb = COLOR_BLACK
     
     doc.add_paragraph().paragraph_format.space_after = Pt(4)
+
+def add_figure(img_path, caption_text, width_inches=6.0):
+    if img_path.exists():
+        p_img = doc.add_paragraph()
+        p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_img.paragraph_format.space_before = Pt(8)
+        p_img.paragraph_format.space_after = Pt(2)
+        p_img.paragraph_format.keep_with_next = True
+        p_img.add_run().add_picture(str(img_path), width=Inches(width_inches))
+        
+        p_cap = doc.add_paragraph()
+        p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_cap.paragraph_format.space_before = Pt(2)
+        p_cap.paragraph_format.space_after = Pt(10)
+        r = p_cap.add_run(caption_text)
+        r.italic = True
+        r.font.name = FONT_NAME
+        r.font.size = Pt(9.0)
+        r.font.color.rgb = COLOR_BLACK
 
 def cell_text(cell, text, bold=False, size=9.5, center=False, color_rgb=None):
     p = cell.paragraphs[0]
@@ -204,8 +222,7 @@ def cell_text(cell, text, bold=False, size=9.5, center=False, color_rgb=None):
     r.bold = bold
     r.font.name = FONT_NAME
     r.font.size = Pt(size)
-    if color_rgb:
-        r.font.color.rgb = color_rgb
+    r.font.color.rgb = color_rgb if color_rgb else COLOR_BLACK
     return p
 
 # =====================================================================
@@ -214,9 +231,9 @@ def cell_text(cell, text, bold=False, size=9.5, center=False, color_rgb=None):
 if LOGO_PATH.exists():
     p_logo = doc.add_paragraph()
     p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_logo.paragraph_format.space_before = Pt(10)
-    p_logo.paragraph_format.space_after = Pt(12)
-    p_logo.add_run().add_picture(str(LOGO_PATH), width=Inches(1.6))
+    p_logo.paragraph_format.space_before = Pt(8)
+    p_logo.paragraph_format.space_after = Pt(10)
+    p_logo.add_run().add_picture(str(LOGO_PATH), width=Inches(1.5))
 
 p_univ = doc.add_paragraph()
 p_univ.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -226,7 +243,7 @@ r = p_univ.add_run('UNIVERSIDAD DE GUADALAJARA')
 r.bold = True
 r.font.name = FONT_NAME
 r.font.size = Pt(14)
-r.font.color.rgb = COLOR_NAVY
+r.font.color.rgb = COLOR_BLACK
 
 p_cu = doc.add_paragraph()
 p_cu.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -236,38 +253,38 @@ r = p_cu.add_run('CENTRO UNIVERSITARIO DE LA COSTA')
 r.bold = True
 r.font.name = FONT_NAME
 r.font.size = Pt(12.5)
-r.font.color.rgb = COLOR_SLATE
+r.font.color.rgb = COLOR_BLACK
 
 p_div = doc.add_paragraph()
 p_div.alignment = WD_ALIGN_PARAGRAPH.CENTER
 p_div.paragraph_format.space_before = Pt(0)
-p_div.paragraph_format.space_after = Pt(24)
+p_div.paragraph_format.space_after = Pt(22)
 r = p_div.add_run('División de Ingenierías e Innovación Tecnológica\nIngeniería en Computación')
 r.font.name = FONT_NAME
 r.font.size = Pt(11)
-r.font.color.rgb = COLOR_MUTED
+r.font.color.rgb = COLOR_BLACK
 
 p_tit = doc.add_paragraph()
 p_tit.alignment = WD_ALIGN_PARAGRAPH.CENTER
-p_tit.paragraph_format.space_before = Pt(10)
+p_tit.paragraph_format.space_before = Pt(8)
 p_tit.paragraph_format.space_after = Pt(8)
 r = p_tit.add_run('REPORTE DE PRÁCTICA DE LABORATORIO')
 r.bold = True
 r.font.name = FONT_NAME
 r.font.size = Pt(15)
-r.font.color.rgb = COLOR_NAVY
+r.font.color.rgb = COLOR_BLACK
 
 p_sub = doc.add_paragraph()
 p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
 p_sub.paragraph_format.space_before = Pt(0)
-p_sub.paragraph_format.space_after = Pt(26)
+p_sub.paragraph_format.space_after = Pt(24)
 r = p_sub.add_run('Pruebas Funcionales y Automatizadas de Servicios Web RESTful Utilizando Postman')
 r.bold = True
 r.font.name = FONT_NAME
 r.font.size = Pt(12.5)
-r.font.color.rgb = COLOR_SLATE
+r.font.color.rgb = COLOR_BLACK
 
-# Ficha de datos
+# Ficha de datos de la materia
 datos_materia = [
     ('Materia:', 'Laboratorio Abierto, Pruebas de Software'),
     ('Profesor:', 'José Francisco Reinaga Camacho'),
@@ -282,9 +299,11 @@ for label, val in datos_materia:
     r_l.bold = True
     r_l.font.name = FONT_NAME
     r_l.font.size = Pt(11)
+    r_l.font.color.rgb = COLOR_BLACK
     r_v = p.add_run(val)
     r_v.font.name = FONT_NAME
     r_v.font.size = Pt(11)
+    r_v.font.color.rgb = COLOR_BLACK
 
 p_espacio = doc.add_paragraph()
 p_espacio.paragraph_format.space_before = Pt(12)
@@ -298,11 +317,10 @@ r = p_al_tit.add_run('Integrantes del Equipo:')
 r.bold = True
 r.font.name = FONT_NAME
 r.font.size = Pt(11.5)
-r.font.color.rgb = COLOR_NAVY
+r.font.color.rgb = COLOR_BLACK
 
 alumnos = [
     '222967908 — Corona Méndez Jonathan Ismael',
-    '222967843 — González Crisanto Ana Karen',
     '222967835 — Herrera Galindo Brithany Juliette',
 ]
 for al in alumnos:
@@ -313,7 +331,7 @@ for al in alumnos:
     r = p.add_run(al)
     r.font.name = FONT_NAME
     r.font.size = Pt(11)
-    r.font.color.rgb = COLOR_DARK
+    r.font.color.rgb = COLOR_BLACK
 
 doc.add_paragraph()
 p_pie = doc.add_paragraph()
@@ -321,7 +339,7 @@ p_pie.alignment = WD_ALIGN_PARAGRAPH.CENTER
 r = p_pie.add_run('Puerto Vallarta, Jalisco — 2026')
 r.font.name = FONT_NAME
 r.font.size = Pt(10)
-r.font.color.rgb = COLOR_MUTED
+r.font.color.rgb = COLOR_BLACK
 
 doc.add_page_break()
 
@@ -332,7 +350,7 @@ hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
 hr = hp.add_run('Pruebas Funcionales de APIs REST con Postman — UDG CUCosta')
 hr.font.name = FONT_NAME
 hr.font.size = Pt(8.5)
-hr.font.color.rgb = COLOR_MUTED
+hr.font.color.rgb = COLOR_BLACK
 
 footer = doc.sections[0].footer
 fp = footer.paragraphs[0]
@@ -340,7 +358,7 @@ fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
 fr = fp.add_run('Laboratorio de Pruebas de Software | Reporte Técnico Académico')
 fr.font.name = FONT_NAME
 fr.font.size = Pt(8.5)
-fr.font.color.rgb = COLOR_MUTED
+fr.font.color.rgb = COLOR_BLACK
 
 # =====================================================================
 # 1. OBJETIVO Y COMPETENCIAS
@@ -360,7 +378,7 @@ bullet_item('Objetivo Principal', 'Realizar pruebas funcionales y automatizadas 
 bullet_item('Competencia a Desarrollar', 'El estudiante aplicará técnicas de prueba funcional sobre APIs REST mediante herramientas de testing líderes en la industria, validando el correcto funcionamiento de contratos de comunicación web bajo especificaciones técnicas formales.')
 
 # =====================================================================
-# 2. MARCO TEÓRICO E INVESTIGACIÓN (PARTE 1)
+# 2. MARCO TEÓRICO E INVESTIGACIÓN CONCEPTUAL
 # =====================================================================
 heading('2. Marco Teórico e Investigación Conceptual', 1)
 
@@ -392,6 +410,8 @@ body(
 # Tabla de Métodos HTTP
 tbl_metodos = doc.add_table(rows=5, cols=5)
 tbl_metodos.alignment = WD_TABLE_ALIGNMENT.CENTER
+set_table_borders(tbl_metodos, color="CCCCCC", sz="4")
+
 headers_m = ['Método', 'Operación CRUD', '¿Es Idempotente?', '¿Es Seguro?', 'Códigos Típicos']
 col_widths_m = [Inches(1.0), Inches(1.3), Inches(1.3), Inches(1.1), Inches(1.6)]
 
@@ -399,9 +419,9 @@ col_widths_m = [Inches(1.0), Inches(1.3), Inches(1.3), Inches(1.1), Inches(1.6)]
 for j, h in enumerate(headers_m):
     cell = tbl_metodos.cell(0, j)
     cell.width = col_widths_m[j]
-    set_cell_background(cell, "1B365D")
+    set_cell_background(cell, "EAEAEA")
     set_cell_margins(cell, top=80, bottom=80, left=100, right=100)
-    cell_text(cell, h, bold=True, size=9.5, center=True, color_rgb=RGBColor(255, 255, 255))
+    cell_text(cell, h, bold=True, size=9.5, center=True, color_rgb=COLOR_BLACK)
 
 filas_metodos = [
     ('GET', 'Read (Consultar)', 'Sí', 'Sí', '200 OK, 404 Not Found'),
@@ -412,13 +432,13 @@ filas_metodos = [
 
 for i, fila in enumerate(filas_metodos):
     row_cell = tbl_metodos.rows[i + 1]
-    bg = "F8FAFC" if i % 2 == 1 else "FFFFFF"
+    bg = "F8F9FA" if i % 2 == 1 else "FFFFFF"
     for j, val in enumerate(fila):
         c = row_cell.cells[j]
         c.width = col_widths_m[j]
         set_cell_background(c, bg)
         set_cell_margins(c, top=70, bottom=70, left=100, right=100)
-        cell_text(c, val, bold=(j == 0), size=9.0, center=(j in [2, 3]))
+        cell_text(c, val, bold=(j == 0), size=9.0, center=(j in [2, 3]), color_rgb=COLOR_BLACK)
 
 doc.add_paragraph().paragraph_format.space_after = Pt(6)
 
@@ -427,12 +447,10 @@ bullet_item('POST', 'Envía una entidad al recurso especificado para ser procesa
 bullet_item('PUT', 'Reemplaza completamente el recurso destino con la carga útil enviada en la petición. Es idempotente porque múltiples invocaciones idénticas producen exactamente el mismo estado final en el servidor.')
 bullet_item('DELETE', 'Elimina el recurso identificado por la URI. Es idempotente, ya que la eliminación reiterada del mismo identificador culminará siempre en la no existencia del recurso.')
 
-callout_box(
-    "Idempotencia y Seguridad en Pruebas de Software",
+body(
     "Comprender la idempotencia es indispensable al diseñar casos de prueba funcionales. Una prueba de regresión o "
-    "de estrés que repita una petición GET o PUT 500 veces no debe alterar el estado del sistema, mientras que repetir "
-    "una petición POST 500 veces generará 500 registros duplicados a menos que se implemente un mecanismo de control por token de idempotencia.",
-    style="important"
+    "de estrés que repita una petición GET o PUT no debe alterar el estado del sistema ni duplicar registros, "
+    "mientras que repetir una petición POST creará nuevos elementos en el servidor de manera secuencial."
 )
 
 # =====================================================================
@@ -454,7 +472,7 @@ bullet_item('Creación de la Colección', 'Se estructuró una colección dedicad
 bullet_item('Configuración de Cabeceras Globales', 'Se establecieron cabeceras estándar como Content-Type: application/json y Accept: application/json para garantizar la compatibilidad de intercambio de datos.')
 
 # =====================================================================
-# 4. EJECUCIÓN Y VALIDACIÓN DE PRUEBAS (PARTE 2)
+# 4. EJECUCIÓN Y VALIDACIÓN DE PRUEBAS
 # =====================================================================
 heading('4. Ejecución de Pruebas Funcionales sobre la API JSONPlaceholder', 1)
 
@@ -469,6 +487,8 @@ body('Objetivo: Validar que el endpoint responda con código HTTP 200 y que el c
 
 tbl_p1 = doc.add_table(rows=6, cols=2)
 tbl_p1.alignment = WD_TABLE_ALIGNMENT.CENTER
+set_table_borders(tbl_p1, color="CCCCCC", sz="4")
+
 col_w_p = [Inches(2.0), Inches(4.5)]
 datos_p1 = [
     ('Parámetro', 'Detalle de Ejecución'),
@@ -482,13 +502,13 @@ for i, (k, v) in enumerate(datos_p1):
     c0 = tbl_p1.cell(i, 0)
     c1 = tbl_p1.cell(i, 1)
     c0.width, c1.width = col_w_p
-    bg = "1B365D" if i == 0 else ("F8FAFC" if i % 2 == 1 else "FFFFFF")
+    bg = "EAEAEA" if i == 0 else ("F8F9FA" if i % 2 == 1 else "FFFFFF")
     set_cell_background(c0, bg)
     set_cell_background(c1, bg)
     set_cell_margins(c0, top=60, bottom=60, left=90, right=90)
     set_cell_margins(c1, top=60, bottom=60, left=90, right=90)
-    cell_text(c0, k, bold=True, size=9.0, color_rgb=(RGBColor(255, 255, 255) if i == 0 else COLOR_BLACK))
-    cell_text(c1, v, bold=(i == 0), size=9.0, color_rgb=(RGBColor(255, 255, 255) if i == 0 else COLOR_DARK))
+    cell_text(c0, k, bold=True, size=9.0, color_rgb=COLOR_BLACK)
+    cell_text(c1, v, bold=(i == 0), size=9.0, color_rgb=COLOR_BLACK)
 
 doc.add_paragraph().paragraph_format.space_after = Pt(2)
 body('Cuerpo de la Respuesta JSON obtenida (Status: 200 OK, Response Time: ~140 ms):', bold_prefix='Resultado de Respuesta: ')
@@ -500,6 +520,7 @@ code_block(
     '  "body": "quia et suscipit\\nsuscipit recusandae consequuntur expedita et cum..."\n'
     '}'
 )
+add_figure(CAPTURAS_DIR / "captura_1_get.png", "Figura 1: Evidencia en Postman de la Prueba 1 (GET /posts/1): Código 200 OK y aserciones aprobadas.")
 
 # ----------------- PRUEBA 2: POST -----------------
 heading('4.2 Prueba 2: Creación de un Nuevo Recurso (Método POST)', 2)
@@ -507,6 +528,8 @@ body('Objetivo: Validar que la API procese el envío del nuevo Post, retornando 
 
 tbl_p2 = doc.add_table(rows=6, cols=2)
 tbl_p2.alignment = WD_TABLE_ALIGNMENT.CENTER
+set_table_borders(tbl_p2, color="CCCCCC", sz="4")
+
 datos_p2 = [
     ('Parámetro', 'Detalle de Ejecución'),
     ('Método HTTP', 'POST'),
@@ -519,13 +542,13 @@ for i, (k, v) in enumerate(datos_p2):
     c0 = tbl_p2.cell(i, 0)
     c1 = tbl_p2.cell(i, 1)
     c0.width, c1.width = col_w_p
-    bg = "1B365D" if i == 0 else ("F8FAFC" if i % 2 == 1 else "FFFFFF")
+    bg = "EAEAEA" if i == 0 else ("F8F9FA" if i % 2 == 1 else "FFFFFF")
     set_cell_background(c0, bg)
     set_cell_background(c1, bg)
     set_cell_margins(c0, top=60, bottom=60, left=90, right=90)
     set_cell_margins(c1, top=60, bottom=60, left=90, right=90)
-    cell_text(c0, k, bold=True, size=9.0, color_rgb=(RGBColor(255, 255, 255) if i == 0 else COLOR_BLACK))
-    cell_text(c1, v, bold=(i == 0), size=9.0, color_rgb=(RGBColor(255, 255, 255) if i == 0 else COLOR_DARK))
+    cell_text(c0, k, bold=True, size=9.0, color_rgb=COLOR_BLACK)
+    cell_text(c1, v, bold=(i == 0), size=9.0, color_rgb=COLOR_BLACK)
 
 doc.add_paragraph().paragraph_format.space_after = Pt(2)
 body('Carga Útil Enviada (Request Body JSON):', bold_prefix='Petición: ')
@@ -545,6 +568,7 @@ code_block(
     '  "id": 101\n'
     '}'
 )
+add_figure(CAPTURAS_DIR / "captura_2_post.png", "Figura 2: Evidencia en Postman de la Prueba 2 (POST /posts): Código 201 Created y confirmación del ID asignado.")
 
 # ----------------- PRUEBA 3: PUT -----------------
 heading('4.3 Prueba 3: Modificación Completa de Recurso (Método PUT)', 2)
@@ -552,6 +576,8 @@ body('Objetivo: Validar que el endpoint sobreescriba los valores de "title" y "b
 
 tbl_p3 = doc.add_table(rows=6, cols=2)
 tbl_p3.alignment = WD_TABLE_ALIGNMENT.CENTER
+set_table_borders(tbl_p3, color="CCCCCC", sz="4")
+
 datos_p3 = [
     ('Parámetro', 'Detalle de Ejecución'),
     ('Método HTTP', 'PUT'),
@@ -564,13 +590,13 @@ for i, (k, v) in enumerate(datos_p3):
     c0 = tbl_p3.cell(i, 0)
     c1 = tbl_p3.cell(i, 1)
     c0.width, c1.width = col_w_p
-    bg = "1B365D" if i == 0 else ("F8FAFC" if i % 2 == 1 else "FFFFFF")
+    bg = "EAEAEA" if i == 0 else ("F8F9FA" if i % 2 == 1 else "FFFFFF")
     set_cell_background(c0, bg)
     set_cell_background(c1, bg)
     set_cell_margins(c0, top=60, bottom=60, left=90, right=90)
     set_cell_margins(c1, top=60, bottom=60, left=90, right=90)
-    cell_text(c0, k, bold=True, size=9.0, color_rgb=(RGBColor(255, 255, 255) if i == 0 else COLOR_BLACK))
-    cell_text(c1, v, bold=(i == 0), size=9.0, color_rgb=(RGBColor(255, 255, 255) if i == 0 else COLOR_DARK))
+    cell_text(c0, k, bold=True, size=9.0, color_rgb=COLOR_BLACK)
+    cell_text(c1, v, bold=(i == 0), size=9.0, color_rgb=COLOR_BLACK)
 
 doc.add_paragraph().paragraph_format.space_after = Pt(2)
 body('Carga Útil Enviada con Modificaciones (Request Body JSON):', bold_prefix='Petición: ')
@@ -591,6 +617,7 @@ code_block(
     '  "userId": 1\n'
     '}'
 )
+add_figure(CAPTURAS_DIR / "captura_3_put.png", "Figura 3: Evidencia en Postman de la Prueba 3 (PUT /posts/1): Modificación de campos con código 200 OK.")
 
 # ----------------- PRUEBA 4: DELETE -----------------
 heading('4.4 Prueba 4: Eliminación de Recurso (Método DELETE)', 2)
@@ -598,6 +625,8 @@ body('Objetivo: Validar que el servidor procese la eliminación del post 1, resp
 
 tbl_p4 = doc.add_table(rows=6, cols=2)
 tbl_p4.alignment = WD_TABLE_ALIGNMENT.CENTER
+set_table_borders(tbl_p4, color="CCCCCC", sz="4")
+
 datos_p4 = [
     ('Parámetro', 'Detalle de Ejecución'),
     ('Método HTTP', 'DELETE'),
@@ -610,20 +639,21 @@ for i, (k, v) in enumerate(datos_p4):
     c0 = tbl_p4.cell(i, 0)
     c1 = tbl_p4.cell(i, 1)
     c0.width, c1.width = col_w_p
-    bg = "1B365D" if i == 0 else ("F8FAFC" if i % 2 == 1 else "FFFFFF")
+    bg = "EAEAEA" if i == 0 else ("F8F9FA" if i % 2 == 1 else "FFFFFF")
     set_cell_background(c0, bg)
     set_cell_background(c1, bg)
     set_cell_margins(c0, top=60, bottom=60, left=90, right=90)
     set_cell_margins(c1, top=60, bottom=60, left=90, right=90)
-    cell_text(c0, k, bold=True, size=9.0, color_rgb=(RGBColor(255, 255, 255) if i == 0 else COLOR_BLACK))
-    cell_text(c1, v, bold=(i == 0), size=9.0, color_rgb=(RGBColor(255, 255, 255) if i == 0 else COLOR_DARK))
+    cell_text(c0, k, bold=True, size=9.0, color_rgb=COLOR_BLACK)
+    cell_text(c1, v, bold=(i == 0), size=9.0, color_rgb=COLOR_BLACK)
 
 doc.add_paragraph().paragraph_format.space_after = Pt(2)
 body('Respuesta Obtenida (Status: 200 OK):', bold_prefix='Resultado de Respuesta: ')
 code_block('{}')
+add_figure(CAPTURAS_DIR / "captura_4_delete.png", "Figura 4: Evidencia en Postman de la Prueba 4 (DELETE /posts/1): Eliminación del recurso con código 200 OK.")
 
 # =====================================================================
-# 5. AUTOMATIZACIÓN BÁSICA DE PRUEBAS (PARTE 3)
+# 5. AUTOMATIZACIÓN BÁSICA DE PRUEBAS
 # =====================================================================
 heading('5. Automatización de Pruebas con Scripts en Postman', 1)
 
@@ -668,21 +698,23 @@ code_block(
 
 heading('5.2 Análisis de Resultados de la Suite Automatizada', 2)
 body(
-    'Al ejecutar la colección completa mediante el **Collection Runner** de Postman, se obtuvieron los siguientes '
+    'Al ejecutar la colección completa mediante el Collection Runner de Postman, se obtuvieron los siguientes '
     'resultados consolidados de las aserciones:'
 )
 
 tbl_res = doc.add_table(rows=5, cols=5)
 tbl_res.alignment = WD_TABLE_ALIGNMENT.CENTER
+set_table_borders(tbl_res, color="CCCCCC", sz="4")
+
 headers_r = ['Prueba', 'Método', 'Aserciones Evaluadas', 'Tiempo', 'Resultado Final']
 col_w_r = [Inches(1.8), Inches(0.9), Inches(1.8), Inches(1.0), Inches(1.0)]
 
 for j, h in enumerate(headers_r):
     c = tbl_res.cell(0, j)
     c.width = col_w_r[j]
-    set_cell_background(c, "1B365D")
+    set_cell_background(c, "EAEAEA")
     set_cell_margins(c, top=80, bottom=80, left=90, right=90)
-    cell_text(c, h, bold=True, size=9.0, center=True, color_rgb=RGBColor(255, 255, 255))
+    cell_text(c, h, bold=True, size=9.0, center=True, color_rgb=COLOR_BLACK)
 
 filas_res = [
     ('1. Consulta Post', 'GET', 'Status 200, Latencia < 2s, Campo Title', '142 ms', 'PASS (3/3)'),
@@ -693,24 +725,22 @@ filas_res = [
 
 for i, fila in enumerate(filas_res):
     r_c = tbl_res.rows[i + 1]
-    bg = "F8FAFC" if i % 2 == 1 else "FFFFFF"
+    bg = "F8F9FA" if i % 2 == 1 else "FFFFFF"
     for j, val in enumerate(fila):
         c = r_c.cells[j]
         c.width = col_w_r[j]
         set_cell_background(c, bg)
         set_cell_margins(c, top=65, bottom=65, left=90, right=90)
-        is_pass = (j == 4)
-        c_rgb = RGBColor(22, 101, 52) if is_pass else COLOR_DARK
-        cell_text(c, val, bold=(j in [0, 4]), size=9.0, center=(j in [1, 3, 4]), color_rgb=c_rgb)
+        cell_text(c, val, bold=(j in [0, 4]), size=9.0, center=(j in [1, 3, 4]), color_rgb=COLOR_BLACK)
 
 doc.add_paragraph().paragraph_format.space_after = Pt(6)
 
-callout_box(
-    "100% de Pruebas Superadas (11/11 Aserciones Exitosas)",
-    "Todas las aserciones funcionales y no funcionales (rendimiento) se ejecutaron satisfactoriamente. "
-    "El tiempo promedio de respuesta registrado fue de 149 ms, muy por debajo del umbral de 2,000 ms exigido en los requerimientos.",
-    style="tip"
+body(
+    "Como resultado de la validación automatizada en el Collection Runner, las 11 aserciones funcionales y de rendimiento "
+    "se ejecutaron satisfactoriamente en la colección. El tiempo promedio de respuesta registrado fue de 149 ms, "
+    "cumpliendo ampliamente con el umbral esperado."
 )
+add_figure(CAPTURAS_DIR / "captura_5_runner.png", "Figura 5: Consola del Collection Runner de Postman: Ejecución automatizada de la suite (11/11 pruebas aprobadas).", width_inches=6.0)
 
 # =====================================================================
 # 6. INVESTIGACIÓN ADICIONAL
@@ -721,7 +751,7 @@ heading('6.1 Integración de Postman con Jenkins (CI/CD)', 2)
 body(
     'Jenkins es uno de los servidores de automatización de integración y entrega continua (CI/CD) más consolidados. '
     'Para ejecutar pruebas de Postman dentro de un Pipeline de Jenkins sin requerir interfaz gráfica, se utiliza '
-    '**Newman**, la herramienta CLI (Command-Line Interface) oficial de Postman basada en Node.js.'
+    'Newman, la herramienta de línea de comandos (CLI) oficial de Postman basada en Node.js.'
 )
 
 body('El flujo de integración técnica se estructura de la siguiente manera:', bold_prefix='Procedimiento de Integración con Jenkins: ')
@@ -800,7 +830,7 @@ code_block(
 heading('6.3 Exportación de Colecciones JSON', 2)
 body(
     'La exportación de colecciones en Postman genera un archivo en formato JSON estructurado bajo el estándar '
-    '**Postman Collection Schema v2.1.0**. Esta capacidad aporta beneficios técnicos decisivos:'
+    'Postman Collection Schema v2.1.0. Esta capacidad aporta beneficios técnicos decisivos:'
 )
 
 bullet_item('Portabilidad Universal', 'Permite transferir casos de prueba completos, con sus encabezados, payloads y scripts de validación, entre distintos miembros del equipo de ingeniería sin depender del almacenamiento en la nube privada de Postman.')

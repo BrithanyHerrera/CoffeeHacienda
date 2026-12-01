@@ -2,6 +2,9 @@
 chcp 65001 > nul
 title Cafeteria La Hacienda - Servidor POS
 
+:: Asegurar que el directorio de trabajo sea la carpeta del script
+cd /d "%~dp0"
+
 if not exist ".venv\Scripts\python.exe" (
     echo.
     echo =====================================================================

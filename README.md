@@ -1,41 +1,35 @@
-CLONAR REPOSITORIO A LAPTOP: :
+CLONAR REPOSITORIO A LAPTOP:
 
     1. Ir a la direccion en la que quieres que se encuentre el repositorio.
-    2. Clocar en el cmd: git clone https://github.com/AnaGC10/veterinariaPPI2.git
+    2. Colocar en el cmd: git clone https://github.com/BrithanyHerrera/CoffeeHacienda.git
 
-ANTES DE TIRAR CODIGO, PONER LO SIGUIENTE:
+ANTES DE EMPEZAR A PROGRAMAR, EJECUTAR:
 
-    1. git pull 
+    1. git pull
 
 COMANDOS PARA SUBIR CAMBIOS A GITHUB:
 
     1. git add .
-    2. git commit -m "Cualquier comentario que quieras hacer"
+    2. git commit -m "tipo: descripcion corta"
     3. git pull
     4. git push
 
-COMANDO PARA INSTALAR EL ENTORNO VIRTUAL:
+COMANDO PARA CREAR EL ENTORNO VIRTUAL:
 
-    1. pip install pipenv
-
-COMANDOS PARA INSTALAR DEPENDENCIAS:
-
-    1. pipenv install
-    2. pipenv shell
+    1. py -3.12 -m venv .venv
 
 COMANDO PARA ACTIVAR EL ENTORNO VIRTUAL:
 
-    1. pipenv shell
+    1. .\.venv\Scripts\activate
 
-SI QUIEREN SABER PARA QUE FUNCIONAN EXACTAMENTE:
+COMANDOS PARA INSTALAR DEPENDENCIAS:
 
-    1. Buscar en su buscador de su agrado
-    2. Preguntarle a chatgpt
+    1. .\.venv\Scripts\activate
+    2. pip install -r requirements.txt
 
-COMANDO PARA VER QUIEN HA HECHO MÁS COMMITS (PONGANSE A CHAMBEAR)
+COMANDO PARA VER COMMITS POR AUTOR:
 
     1. git shortlog -s -n --all
-
 
 Advertencias en el cmd
 DEBUG: Detalles de bajo nivel, útiles para depurar.

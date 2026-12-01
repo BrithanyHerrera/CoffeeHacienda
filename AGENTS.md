@@ -9,6 +9,10 @@ Este documento establece las directrices de desarrollo, reglas de negocio no neg
 1. **Preguntar ante la duda:** Siempre que haya ambigüedad, decisiones de lógica de negocio o definición de valores (montos, tiempos límite, umbrales de stock, IDs de estado, etc.), el agente **debe consultar al desarrollador/usuario antes de asumir o escribir código**.
 2. **Recomendación fundamentada:** Al hacer una consulta o plantear alternativas, el agente debe **proporcionar siempre una recomendación clara, justificada y con opciones concretas**, explicando ventajas y posibles riesgos técnicos o contables.
 3. **No ejecutar suposiciones destructivas:** Si una instrucción puede interpretarse de varias maneras, pedir confirmación antes de modificar esquemas o borrar archivos.
+4. **Flujo Obligatorio de Consulta, Plan y Subagentes (Chat Siempre Libre):**
+   * **Paso 1 (Alineación y Recomendación):** Al recibir una solicitud de tarea, el agente principal debe primero plantear sus dudas (si existen), ofrecer recomendaciones justificadas y presentar un plan de acción concreto.
+   * **Paso 2 (Confirmación del Usuario):** El agente espera la confirmación u "OK" del desarrollador/usuario antes de disparar la ejecución.
+   * **Paso 3 (Ejecución Obligatoria en Subagente):** Una vez aprobado el plan, la ejecución se delega **siempre a un subagente en segundo plano**. Esto garantiza que el chat principal permanezca 100% libre, fluido y disponible para que el usuario pueda seguir dialogando, consultando o trabajando en paralelo en cualquier otra tarea sin bloqueos ni pausas.
 
 ---
 

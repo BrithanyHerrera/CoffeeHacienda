@@ -2,6 +2,9 @@
 chcp 65001 > nul
 title Pruebas Unitarias - Sistema POS Cafeteria La Hacienda
 
+:: Asegurar que el directorio de trabajo sea la carpeta del script
+cd /d "%~dp0"
+
 echo.
 echo =====================================================================
 echo   SISTEMA POS - CAFETERIA LA HACIENDA
